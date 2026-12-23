@@ -30,6 +30,17 @@ class OpenApiDocumentationTest {
 	}
 
 	@Test
+	void apiDocumentationDescribesAllowedNextStatuses() {
+		var result = mvc.get().uri("/v3/api-docs").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson()
+				.extractingPath("$.components.schemas.GrantApplicationDetails.properties.allowedNextStatuses.items.enum")
+				.asArray()
+				.containsExactly("RECEIVED", "IN_REVIEW", "APPROVED", "REJECTED");
+	}
+
+	@Test
 	void swaggerUiIsAvailable() {
 		var result = mvc.get().uri("/swagger-ui.html").exchange();
 

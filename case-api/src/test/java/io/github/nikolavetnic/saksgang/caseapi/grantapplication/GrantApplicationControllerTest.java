@@ -11,6 +11,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -129,6 +131,34 @@ class GrantApplicationControllerTest {
 	}
 
 	@Test
+	void getReturnsAllowedNextStatuses() {
+		// given
+		when(service.get(ID)).thenReturn(details(GrantApplicationStatus.IN_REVIEW));
+
+		// when
+		var result = mvc.get().uri("/api/grant-applications/{id}", ID).exchange();
+
+		// then
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().extractingPath("$.allowedNextStatuses").asArray()
+				.containsExactlyInAnyOrder("APPROVED", "REJECTED");
+	}
+
+	@ParameterizedTest
+	@EnumSource(names = { "APPROVED", "REJECTED" })
+	void getReturnsNoAllowedNextStatusesForDecidedApplication(GrantApplicationStatus status) {
+		// given
+		when(service.get(ID)).thenReturn(details(status));
+
+		// when
+		var result = mvc.get().uri("/api/grant-applications/{id}", ID).exchange();
+
+		// then
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().extractingPath("$.allowedNextStatuses").asArray().isEmpty();
+	}
+
+	@Test
 	void getReturnsVersionAsETag() {
 		// given
 		when(service.get(ID)).thenReturn(details(GrantApplicationStatus.IN_REVIEW));
@@ -244,8 +274,8 @@ class GrantApplicationControllerTest {
 						"Tildelt saksbehandler", CREATED_AT));
 		// Each status change bumps the version, so it equals the number of history entries here
 		return new GrantApplicationDetails(ID, "974760673", "REGISTERENHETEN I BRØNNØYSUND", "Ola Nordmann",
-				"ola.nordmann@example.com", 25_000, "Nye drakter til barnelaget", status, CREATED_AT, CREATED_AT,
-				history.size(), history, List.of());
+				"ola.nordmann@example.com", 25_000, "Nye drakter til barnelaget", status,
+				status.allowedNextStatuses(), CREATED_AT, CREATED_AT, history.size(), history, List.of());
 	}
 
 }
