@@ -179,6 +179,32 @@ class GrantApplicationApiIT {
 	}
 
 	@Test
+	void newNoteIsNotHiddenByAnHttpCache() {
+		// given a case officer who has opened the application
+		var id = createApplication();
+		var opened = client.get().uri("/api/grant-applications/{id}", id).exchange();
+		assertThat(RestTestClientResponse.from(opened)).hasStatusOk()
+				.hasHeader("ETag", "\"0\"")
+				.hasHeader("Cache-Control", "no-store");
+
+		// when a colleague adds a note
+		client.post().uri("/api/grant-applications/{id}/notes", id)
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("text", "Ringte søker, budsjett kommer på e-post."))
+				.exchange()
+				.expectStatus().isCreated();
+
+		// then the ETag is the same, so only no-store keeps a cache from serving the old copy
+		var reopened = client.get().uri("/api/grant-applications/{id}", id).exchange();
+		assertThat(RestTestClientResponse.from(reopened)).hasStatusOk()
+				.hasHeader("ETag", "\"0\"")
+				.hasHeader("Cache-Control", "no-store");
+		assertThat(RestTestClientResponse.from(reopened)).bodyJson()
+				.extractingPath("$.notes[*].text").asArray()
+				.containsExactly("Ringte søker, budsjett kommer på e-post.");
+	}
+
+	@Test
 	void statusChangeWithoutIfMatchIsRejected() {
 		var id = createApplication();
 

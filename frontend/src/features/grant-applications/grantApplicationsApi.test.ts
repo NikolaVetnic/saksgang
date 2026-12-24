@@ -128,19 +128,6 @@ describe('listing', () => {
   })
 })
 
-describe('getting an application', () => {
-  it('bypasses the browser cache, where a new note would be missing', async () => {
-    // MSW does not pass the cache mode on to its handlers
-    const fetch = vi.spyOn(globalThis, 'fetch')
-
-    await store.dispatch(getGrantApplication.initiate(ID))
-
-    const request = fetch.mock.calls[0][0] as Request
-    fetch.mockRestore()
-    expect(request.cache).toBe('no-store')
-  })
-})
-
 describe('creating', () => {
   it('returns the application with its ETag and refreshes list and statistics', async () => {
     // Given
