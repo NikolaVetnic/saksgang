@@ -140,7 +140,7 @@ npm ci
 npm run dev
 ```
 
-Frontend starter på <http://localhost:5173>. Kall til `/api` sendes videre til `case-api` på port 8080 gjennom Vite-proxyen, så backend må kjøre samtidig.
+Frontend starter på <http://localhost:5173>, med søknadsskjemaet på <http://localhost:5173/soknad>. Kall til `/api` sendes videre til `case-api` på port 8080 gjennom Vite-proxyen, så backend må kjøre samtidig.
 
 ## Tester
 
@@ -164,7 +164,7 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 | Database | Repositories, SQL-spørringer, samtidige endringer | `@DataJpaTest`, `@SpringBootTest`, Testcontainers |
 | Kontrakt | Klienten mot Enhetsregisteret | WireMock |
 | Integrasjon | Hele API-flyten over ekte HTTP | `RestTestClient`, Testcontainers, WireMock |
-| Komponent | Ruting og visninger i frontend | Vitest, React Testing Library |
+| Komponent | Ruting, søknadsskjema og tastaturbruk i frontend | Vitest, React Testing Library, MSW |
 | API-klient | Feiltolkning, `ETag` og cache i frontend | Vitest, MSW |
 
 GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver push og pull request. Jenkins tar over i fase 4.
