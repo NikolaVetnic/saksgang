@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
+import { AddNoteForm } from './AddNoteForm.tsx'
 import { CaseDetails } from './CaseDetails.tsx'
 import { CaseNotes } from './CaseNotes.tsx'
 import { ChangeStatusForm } from './ChangeStatusForm.tsx'
@@ -56,6 +57,7 @@ export function CaseDetailsPage() {
           <ChangeStatusForm application={currentData} />
           <StatusHistory changes={currentData.statusHistory} />
           <CaseNotes notes={currentData.notes} />
+          <AddNoteForm id={id} />
         </div>
       )}
     </>
