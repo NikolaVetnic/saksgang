@@ -167,6 +167,8 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 | Komponent | Ruting, søknadsskjema, saksliste, saksdetalj og tastaturbruk i frontend | Vitest, React Testing Library, MSW |
 | API-klient | Feiltolkning, `ETag` og cache i frontend | Vitest, MSW |
 
+Tilgjengeligheten i frontend kontrolleres manuelt etter [en sjekkliste](docs/tilgjengelighet.md).
+
 GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver push og pull request. Jenkins tar over i fase 4.
 
 ## Teknologi
@@ -190,7 +192,8 @@ GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver p
 │   └── docker-compose.yml
 ├── docs/
 │   ├── adr/             # arkitekturbeslutninger
-│   └── ki-bruk.md       # bruk av KI-verktøy i prosjektet
+│   ├── ki-bruk.md       # bruk av KI-verktøy i prosjektet
+│   └── tilgjengelighet.md  # sjekkliste for frontend
 └── .github/workflows/   # CI
 ```
 
