@@ -2,6 +2,7 @@ package io.github.nikolavetnic.saksgang.caseapi.grantapplication;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public record GrantApplicationDetails(
@@ -13,6 +14,7 @@ public record GrantApplicationDetails(
 		long amount,
 		String purpose,
 		GrantApplicationStatus status,
+		Set<GrantApplicationStatus> allowedNextStatuses,
 		Instant createdAt,
 		Instant updatedAt,
 		long version,
@@ -44,6 +46,7 @@ public record GrantApplicationDetails(
 				application.getAmount(),
 				application.getPurpose(),
 				application.getStatus(),
+				application.getStatus().allowedNextStatuses(),
 				application.getCreatedAt(),
 				application.getUpdatedAt(),
 				application.getVersion(),

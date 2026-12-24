@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import io.github.nikolavetnic.saksgang.caseapi.grantapplication.GrantApplicationDetails;
 import io.github.nikolavetnic.saksgang.caseapi.grantapplication.GrantApplicationRepository;
+import io.github.nikolavetnic.saksgang.caseapi.grantapplication.GrantApplicationStatus;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -101,6 +102,7 @@ class GrantApplicationApiIT {
 				.containsHeader("Location");
 		var application = created.returnResult(GrantApplicationDetails.class).getResponseBody();
 		assertThat(application.organizationName()).isEqualTo("REGISTERENHETEN I BRØNNØYSUND");
+		assertThat(application.allowedNextStatuses()).containsExactly(GrantApplicationStatus.IN_REVIEW);
 		var id = application.id();
 
 		// It shows up in the case officer's list of new applications
@@ -111,6 +113,8 @@ class GrantApplicationApiIT {
 		// The case officer takes it into review, based on the version they have seen
 		var inReview = changeStatus(id, "\"0\"", "IN_REVIEW", "Tildelt saksbehandler");
 		assertThat(RestTestClientResponse.from(inReview)).hasStatusOk().hasHeader("ETag", "\"1\"");
+		assertThat(RestTestClientResponse.from(inReview)).bodyJson()
+				.extractingPath("$.allowedNextStatuses").asArray().containsExactlyInAnyOrder("APPROVED", "REJECTED");
 
 		// A note does not change the version
 		var note = client.post().uri("/api/grant-applications/{id}/notes", id)
@@ -127,6 +131,8 @@ class GrantApplicationApiIT {
 		// The case shows the full history and the note
 		var details = client.get().uri("/api/grant-applications/{id}", id).exchange();
 		assertThat(RestTestClientResponse.from(details)).hasStatusOk().hasHeader("ETag", "\"2\"");
+		assertThat(RestTestClientResponse.from(details)).bodyJson()
+				.extractingPath("$.allowedNextStatuses").asArray().isEmpty();
 		assertThat(RestTestClientResponse.from(details)).bodyJson().isLenientlyEqualTo("""
 				{
 				  "status": "APPROVED",

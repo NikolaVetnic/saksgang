@@ -80,7 +80,7 @@ Viktige valg er dokumentert som ADR-er i [`docs/adr`](docs/adr):
 |---|---|---|
 | `POST` | `/api/grant-applications` | Send inn søknad. Organisasjonsnavnet hentes fra Enhetsregisteret. |
 | `GET` | `/api/grant-applications?status=&page=&size=&sort=` | List søknader med filter og paginering |
-| `GET` | `/api/grant-applications/{id}` | Hent én søknad med statushistorikk og notater. Svaret har `ETag`. |
+| `GET` | `/api/grant-applications/{id}` | Hent én søknad med statushistorikk, notater og tillatte neste statuser (`allowedNextStatuses`). Svaret har `ETag`. |
 | `POST` | `/api/grant-applications/{id}/status` | Endre status med begrunnelse. Krever `If-Match`. |
 | `POST` | `/api/grant-applications/{id}/notes` | Legg til saksnotat |
 | `GET` | `/api/statistics` | Antall søknader og sum av beløp per status |
