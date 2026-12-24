@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
+import { PageHeading } from './PageHeading.tsx'
 
 export function HomePage() {
   return (
     <>
-      <h1>Saksgang</h1>
+      <PageHeading text="Saksgang" />
       <p>Søk om tilskudd og følg saken fra mottak til vedtak.</p>
       <p>
         <Link to="/soknad">Søk om tilskudd</Link>

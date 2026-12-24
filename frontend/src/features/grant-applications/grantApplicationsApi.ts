@@ -24,6 +24,9 @@ export const grantApplicationsApi = api.injectEndpoints({
         params: { ...params },
       }),
       providesTags: [LIST],
+      // Long enough to read a case and come back to the same place in the list. The page still fetches
+      // a fresh list every time it is opened.
+      keepUnusedDataFor: 600,
     }),
     getGrantApplication: build.query<GrantApplicationWithETag, string>({
       query: (id) => `/grant-applications/${id}`,

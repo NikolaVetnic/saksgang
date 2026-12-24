@@ -82,6 +82,9 @@ describe('case list', () => {
     // Then
     expect(screen.getByText('Laster saker …')).toBeInTheDocument()
     expect(await screen.findByText('Viser 1 sak')).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Tabell med saker' }),
+    ).toHaveAttribute('tabindex', '0')
     const row = screen.getAllByRole('row')[1]
     expect(
       within(row).getByRole('link', { name: 'Idrettslag 1' }),

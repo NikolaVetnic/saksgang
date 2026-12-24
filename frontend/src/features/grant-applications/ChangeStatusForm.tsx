@@ -29,6 +29,7 @@ export function ChangeStatusForm({
   const [errors, setErrors] = useState<Errors>({})
   const [confirmation, setConfirmation] = useState('')
   const [changeStatus, { isLoading }] = useChangeStatusMutation()
+  const hasDecision = allowedNextStatuses.some(isDecision)
   // Someone else may have changed the case after the choice was made, so that it is no longer allowed
   const status = allowedNextStatuses.find((allowed) => allowed === chosen)
 
@@ -91,7 +92,11 @@ export function ChangeStatusForm({
         <form noValidate onSubmit={handleSubmit}>
           <fieldset
             className="field"
-            aria-describedby={errors.status && 'status-error'}
+            aria-describedby={
+              [hasDecision && 'status-hint', errors.status && 'status-error']
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
           >
             <legend>Ny status</legend>
             {allowedNextStatuses.map((allowed) => (
@@ -107,8 +112,10 @@ export function ChangeStatusForm({
                 {STATUS_LABELS[allowed]}
               </label>
             ))}
-            {allowedNextStatuses.some(isDecision) && (
-              <p className="hint">Et vedtak kan ikke endres etterpå.</p>
+            {hasDecision && (
+              <p id="status-hint" className="hint">
+                Et vedtak kan ikke endres etterpå.
+              </p>
             )}
             {errors.status && (
               <p id="status-error" className="error">

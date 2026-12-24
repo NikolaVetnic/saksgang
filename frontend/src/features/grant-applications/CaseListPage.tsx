@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { PageHeading } from '../../app/PageHeading.tsx'
 import { CaseTable } from './CaseTable.tsx'
 import { formatNumber } from './format.ts'
 import { useListGrantApplicationsQuery } from './grantApplicationsApi.ts'
@@ -30,9 +31,7 @@ export function CaseListPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>
-        Saker
-      </h1>
+      <PageHeading ref={heading} text="Saker" />
       <StatusFilter selected={status} />
       {/* Always rendered, so that screen readers notice when the text changes */}
       <p role="status">{!isError && describe(list, status)}</p>

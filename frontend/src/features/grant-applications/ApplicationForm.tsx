@@ -1,4 +1,5 @@
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
+import { PageHeading } from '../../app/PageHeading.tsx'
 import {
   EMPTY_FORM,
   FIELD_NAMES,
@@ -67,7 +68,7 @@ export function ApplicationForm({
 
   return (
     <>
-      <h1>Søk om tilskudd</h1>
+      <PageHeading text="Søk om tilskudd" />
       <p>Du søker på vegne av en organisasjon. Alle feltene må fylles ut.</p>
       {/* noValidate: the browser's own messages would replace ours */}
       <form noValidate onSubmit={handleSubmit}>

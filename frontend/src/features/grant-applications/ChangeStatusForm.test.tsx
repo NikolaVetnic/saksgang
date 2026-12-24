@@ -40,8 +40,8 @@ describe('changing status', () => {
       radio('Avslått'),
     ])
     expect(
-      screen.getByText('Et vedtak kan ikke endres etterpå.'),
-    ).toBeInTheDocument()
+      screen.getByRole('group', { name: 'Ny status' }),
+    ).toHaveAccessibleDescription('Et vedtak kan ikke endres etterpå.')
   })
 
   it('takes a case from received to approved, with the ETag of each version', async () => {
