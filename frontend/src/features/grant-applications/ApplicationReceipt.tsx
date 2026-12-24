@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { PageHeading } from '../../app/PageHeading.tsx'
 import { formatNumber } from './format.ts'
 import type { GrantApplicationDetails } from './types.ts'
 
@@ -16,9 +17,7 @@ export function ApplicationReceipt({
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>
-        Søknaden er sendt
-      </h1>
+      <PageHeading ref={heading} text="Søknaden er sendt" />
       <p>Vi har mottatt søknaden. Ta vare på saksnummeret.</p>
       <dl>
         <dt>Organisasjon</dt>

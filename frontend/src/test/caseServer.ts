@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type {
   GrantApplicationDetails,
   GrantApplicationStatus,
+  GrantApplicationSummary,
 } from '../features/grant-applications/types.ts'
 import { server } from './server.ts'
 
@@ -37,6 +38,23 @@ export const caseInReview: GrantApplicationDetails = {
       changedAt: '2026-10-20T09:15:00Z',
     },
   ],
+}
+
+/** Serves all the cases on one page, whatever the filter is. */
+export function serveList(cases: GrantApplicationSummary[]) {
+  server.use(
+    http.get('/api/grant-applications', () =>
+      HttpResponse.json({
+        content: cases,
+        page: {
+          number: 0,
+          size: 20,
+          totalElements: cases.length,
+          totalPages: Math.ceil(cases.length / 20),
+        },
+      }),
+    ),
+  )
 }
 
 /** Serves one case at /saker/case-1 and checks If-Match like case-api. */

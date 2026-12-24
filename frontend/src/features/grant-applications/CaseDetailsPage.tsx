@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
+import { PageHeading } from '../../app/PageHeading.tsx'
 import { AddNoteForm } from './AddNoteForm.tsx'
 import { CaseDetails } from './CaseDetails.tsx'
 import { CaseNotes } from './CaseNotes.tsx'
@@ -25,12 +26,20 @@ export function CaseDetailsPage() {
       <p>
         <Link to="/saker">Til sakslisten</Link>
       </p>
-      <h1 ref={heading} tabIndex={-1}>
-        {currentData?.organizationName ??
-          (isNotFound ? 'Fant ikke saken' : 'Sak')}
-      </h1>
+      <PageHeading
+        ref={heading}
+        text={
+          currentData?.organizationName ??
+          (isNotFound ? 'Fant ikke saken' : 'Sak')
+        }
+      />
+      {/* Always rendered, so that screen readers notice when the text changes */}
+      <p role="status" className={currentData && 'visually-hidden'}>
+        {currentData
+          ? `Saken fra ${currentData.organizationName} er lastet.`
+          : !error && 'Laster saken …'}
+      </p>
       {isNotFound && <p>Kontroller at lenken er riktig.</p>}
-      {!currentData && !error && <p role="status">Laster saken …</p>}
       {error && !isNotFound && (
         <div role="alert">
           <p className="error">

@@ -82,6 +82,7 @@ describe('application form', () => {
 
     // When
     await user.tab()
+    await user.tab()
     expect(screen.getByRole('link', { name: 'Saksgang' })).toHaveFocus()
     await user.tab()
     expect(field.organizationNumber()).toHaveFocus()

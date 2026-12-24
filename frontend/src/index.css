@@ -4,6 +4,36 @@ body {
   line-height: 1.5;
 }
 
+:focus-visible {
+  outline: 3px solid #0b5394;
+  outline-offset: 2px;
+}
+
+/* Only a target for the skip link */
+main:focus-visible {
+  outline: none;
+}
+
+.skip-link:not(:focus),
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  display: inline-block;
+  margin: 0.5rem;
+}
+
+[role='status']:empty {
+  margin: 0;
+}
+
 header,
 main {
   max-width: 60rem;
@@ -88,6 +118,10 @@ dd {
   overflow-wrap: anywhere;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -102,6 +136,7 @@ td {
 
 tbody th {
   font-weight: 400;
+  min-width: 10rem;
 }
 
 .number {
