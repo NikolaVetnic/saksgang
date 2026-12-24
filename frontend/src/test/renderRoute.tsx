@@ -7,9 +7,10 @@ import { createStore } from '../app/store.ts'
 /** Renders the whole app at the given path, with an empty cache. */
 export function renderRoute(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  return render(
+  const view = render(
     <Provider store={createStore()}>
       <RouterProvider router={router} />
     </Provider>,
   )
+  return { ...view, router }
 }

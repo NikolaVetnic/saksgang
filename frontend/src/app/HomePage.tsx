@@ -8,6 +8,9 @@ export function HomePage() {
       <p>
         <Link to="/soknad">Søk om tilskudd</Link>
       </p>
+      <p>
+        <Link to="/saker">Behandle saker</Link>
+      </p>
     </>
   )
 }

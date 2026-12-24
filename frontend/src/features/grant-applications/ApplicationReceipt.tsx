@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { formatNumber } from './format.ts'
 import type { GrantApplicationDetails } from './types.ts'
-
-const kroner = new Intl.NumberFormat('nb-NO')
 
 export function ApplicationReceipt({
   application,
@@ -25,7 +24,7 @@ export function ApplicationReceipt({
         <dt>Organisasjon</dt>
         <dd>{application.organizationName}</dd>
         <dt>Beløp</dt>
-        <dd>{kroner.format(application.amount)} kroner</dd>
+        <dd>{formatNumber(application.amount)} kroner</dd>
         <dt>Saksnummer</dt>
         <dd>{application.id}</dd>
       </dl>
