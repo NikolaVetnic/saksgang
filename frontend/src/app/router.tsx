@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { ApplicationPage } from '../features/grant-applications/ApplicationPage.tsx'
+import { CaseListPage } from '../features/grant-applications/CaseListPage.tsx'
 import { HomePage } from './HomePage.tsx'
 import { Layout } from './Layout.tsx'
 import { NotFoundPage } from './NotFoundPage.tsx'
@@ -11,6 +12,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'soknad', element: <ApplicationPage /> },
+      { path: 'saker', element: <CaseListPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
