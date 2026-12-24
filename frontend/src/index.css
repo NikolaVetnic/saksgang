@@ -1,4 +1,70 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+header,
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.field {
+  margin-bottom: 1.5rem;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #595959;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.field [aria-invalid='true'] {
+  border: 2px solid #b30000;
+}
+
+.hint {
+  margin: 0 0 0.25rem;
+  color: #595959;
+}
+
+.error {
+  margin: 0.25rem 0;
+  color: #b30000;
+  font-weight: 600;
+}
+
+button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 4px;
+  background: #0b5394;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-disabled='true'] {
+  background: #595959;
+  cursor: progress;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
 }
