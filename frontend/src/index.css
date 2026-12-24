@@ -19,12 +19,27 @@ form {
   margin-bottom: 1.5rem;
 }
 
-.field label {
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+.field label,
+.field legend {
   display: block;
   font-weight: 600;
 }
 
-.field input,
+fieldset.field label {
+  font-weight: 400;
+}
+
+.field input:not([type='radio']),
 .field textarea {
   box-sizing: border-box;
   width: 100%;
@@ -113,4 +128,23 @@ tbody th {
   display: flex;
   gap: 1.25rem;
   margin-top: 1rem;
+}
+
+.free-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.entries {
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #bfbfbf;
+}
+
+.entries p {
+  margin: 0;
 }

@@ -10,6 +10,9 @@ import { type ApiError, toApiError } from './problemDetails.ts'
 const fetchFromApi = fetchBaseQuery({
   // Absolute because Request in Node, which runs the tests, rejects relative URLs
   baseUrl: new URL('/api', window.location.origin).href,
+  // RTK Query is the cache. The browser's own would send If-None-Match and show an old copy after a
+  // new note, because notes do not change the ETag (ADR 0006).
+  cache: 'no-store',
 })
 
 const baseQuery: BaseQueryFn<
