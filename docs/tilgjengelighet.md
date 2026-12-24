@@ -2,7 +2,7 @@
 
 Gå gjennom listen når en visning i `frontend` er ny eller endret. Komponenttestene dekker labels, feilmeldinger og fokus, men ikke hvordan siden ser ut eller blir lest opp.
 
-Sist gjennomgått: 2026-12-24, i Chrome. Delen om skjermleser er ikke utført ennå.
+Sist gjennomgått: 2026-12-24, i Chrome og med VoiceOver i Safari.
 
 ## Visninger
 
@@ -38,8 +38,8 @@ Sist gjennomgått: 2026-12-24, i Chrome. Delen om skjermleser er ikke utført en
 
 Bruk VoiceOver på Mac (Cmd + F5) med Safari.
 
-- [ ] Ny side: overskriften leses opp
-- [ ] Skjemafelt: label, hint og feil leses opp sammen
-- [ ] Filter og sidebytte: «Viser 1–20 av 45 saker» leses opp én gang
-- [ ] Endret status, lagret notat og feil leses opp én gang
-- [ ] Tabellen leses med kolonnenavn
+- [x] Ny side: overskriften leses opp
+- [x] Skjemafelt: label, hint og feil leses opp sammen
+- [x] Filter og sidebytte: «Viser 1–20 av 45 saker» leses opp én gang
+- [x] Endret status, lagret notat og feil leses opp én gang
+- [x] Tabellen leses med kolonnenavn
