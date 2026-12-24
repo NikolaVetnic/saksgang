@@ -85,6 +85,8 @@ Viktige valg er dokumentert som ADR-er i [`docs/adr`](docs/adr):
 | `POST` | `/api/grant-applications/{id}/notes` | Legg til saksnotat |
 | `GET` | `/api/statistics` | Antall søknader og sum av beløp per status |
 
+Alle svar har `Cache-Control: no-store`, så personopplysninger ikke lagres i HTTP-cacher og nye notater alltid kommer med ([ADR 0006](docs/adr/0006-optimistisk-laasing-med-etag.md)).
+
 Feil returneres som [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457):
 
 | Status | Når |
