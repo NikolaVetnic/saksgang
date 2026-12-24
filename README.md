@@ -152,10 +152,10 @@ cd case-api
 
 ```bash
 cd frontend
-npm test         # komponenttester (Vitest og React Testing Library)
+npm test         # komponent- og API-klienttester (Vitest)
 ```
 
-Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. Ingen tester kaller det ekte Enhetsregisteret. Det simuleres med WireMock.
+Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. Ingen tester kaller det ekte Enhetsregisteret. Det simuleres med WireMock. Frontend-testene trenger ikke `case-api`, fordi kallene besvares av MSW.
 
 | Nivå | Eksempler | Verktøy |
 |---|---|---|
@@ -165,6 +165,7 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 | Kontrakt | Klienten mot Enhetsregisteret | WireMock |
 | Integrasjon | Hele API-flyten over ekte HTTP | `RestTestClient`, Testcontainers, WireMock |
 | Komponent | Ruting og visninger i frontend | Vitest, React Testing Library |
+| API-klient | Feiltolkning, `ETag` og cache i frontend | Vitest, MSW |
 
 GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver push og pull request. Jenkins tar over i fase 4.
 
@@ -177,7 +178,7 @@ GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver p
 - JUnit 5, AssertJ, Mockito, Testcontainers, WireMock
 - TypeScript, React, Vite
 - Redux Toolkit med RTK Query, React Router
-- Vitest, React Testing Library, ESLint, Prettier
+- Vitest, React Testing Library, MSW, ESLint, Prettier
 
 ## Repostruktur
 
