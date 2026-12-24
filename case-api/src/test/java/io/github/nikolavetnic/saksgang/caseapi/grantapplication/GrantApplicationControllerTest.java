@@ -171,6 +171,21 @@ class GrantApplicationControllerTest {
 	}
 
 	@Test
+	void responsesAreNotStoredByHttpCaches() {
+		// given
+		when(service.get(ID)).thenReturn(details(GrantApplicationStatus.IN_REVIEW));
+		when(service.list(any(), any())).thenReturn(new PageImpl<>(List.of()));
+
+		// then
+		assertThat(mvc.get().uri("/api/grant-applications/{id}", ID)).hasStatusOk()
+				.hasHeader("Cache-Control", "no-store");
+		assertThat(mvc.get().uri("/api/grant-applications")).hasStatusOk()
+				.hasHeader("Cache-Control", "no-store");
+		assertThat(mvc.get().uri("/api/grant-applications/not-a-uuid")).hasStatus(HttpStatus.BAD_REQUEST)
+				.hasHeader("Cache-Control", "no-store");
+	}
+
+	@Test
 	void changeStatusPassesVersionFromIfMatchAndReturnsNewETag() {
 		// given
 		when(service.changeStatus(eq(ID), eq(0L), any())).thenReturn(details(GrantApplicationStatus.IN_REVIEW));
