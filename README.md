@@ -212,7 +212,8 @@ GitHub Actions bygger og tester `case-api` og `frontend` hver for seg når de en
 ├── case-api/            # REST-API i Java og Spring Boot (fase 1)
 ├── frontend/            # React og TypeScript (fase 2)
 ├── infra/
-│   └── docker-compose.yml
+│   ├── docker-compose.yml
+│   └── wiremock/        # simulert Enhetsregister for ende-til-ende-testene
 ├── docs/
 │   ├── adr/             # arkitekturbeslutninger
 │   ├── ki-bruk.md       # bruk av KI-verktøy i prosjektet
