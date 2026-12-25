@@ -2,7 +2,7 @@
 
 Saksgang er et søknads- og saksbehandlingssystem for tilskudd. En innbygger søker om tilskudd på vegne av en organisasjon, og en saksbehandler behandler søknaden fra mottak til vedtak.
 
-[![case-api](https://github.com/NikolaVetnic/saksgang/actions/workflows/case-api.yml/badge.svg)](https://github.com/NikolaVetnic/saksgang/actions/workflows/case-api.yml) [![frontend](https://github.com/NikolaVetnic/saksgang/actions/workflows/frontend.yml/badge.svg)](https://github.com/NikolaVetnic/saksgang/actions/workflows/frontend.yml)
+[![case-api](https://github.com/NikolaVetnic/saksgang/actions/workflows/case-api.yml/badge.svg)](https://github.com/NikolaVetnic/saksgang/actions/workflows/case-api.yml) [![frontend](https://github.com/NikolaVetnic/saksgang/actions/workflows/frontend.yml/badge.svg)](https://github.com/NikolaVetnic/saksgang/actions/workflows/frontend.yml) [![e2e](https://github.com/NikolaVetnic/saksgang/actions/workflows/e2e.yml/badge.svg)](https://github.com/NikolaVetnic/saksgang/actions/workflows/e2e.yml)
 
 ## Hvorfor
 
@@ -168,10 +168,31 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 | Integrasjon | Hele API-flyten over ekte HTTP | `RestTestClient`, Testcontainers, WireMock |
 | Komponent | Ruting, søknadsskjema, saksliste, saksdetalj og tastaturbruk i frontend | Vitest, React Testing Library, MSW |
 | API-klient | Feiltolkning, `ETag` og cache i frontend | Vitest, MSW |
+| Ende til ende | Innsending, saksbehandling og konflikt mellom to faner i en ekte nettleser | Playwright, WireMock |
+
+### Ende-til-ende-tester
+
+Testene går gjennom hele kjeden: nettleser, `frontend`, `case-api` og PostgreSQL. Bare Enhetsregisteret er simulert, med WireMock.
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --wait postgres-e2e wiremock-e2e
+cd frontend
+npm ci
+npx playwright install chromium   # første gang, og når Playwright oppdateres
+npm run e2e
+```
+
+Playwright starter og stopper `case-api` og `frontend` selv, så du trenger også JDK 25. Testene har egne porter og en egen database, og kan kjøres mens utviklingsmiljøet er oppe. Dataene ligger i minnet og forsvinner når containerne fjernes:
+
+```bash
+docker compose -f infra/docker-compose.yml rm -sf postgres-e2e wiremock-e2e
+```
+
+Hvis en test feiler, ligger et spor av kjøringen i `frontend/test-results`. Det åpnes med `npx playwright show-trace <fil>`.
 
 Tilgjengeligheten i frontend kontrolleres manuelt etter [en sjekkliste](docs/tilgjengelighet.md).
 
-GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver push og pull request. Jenkins tar over i fase 4.
+GitHub Actions bygger og tester `case-api` og `frontend` hver for seg når de endres. Ende-til-ende-testene kjøres når en av dem eller `infra` endres. Jenkins tar over i fase 4.
 
 ## Teknologi
 
@@ -182,7 +203,7 @@ GitHub Actions bygger og tester `case-api` og `frontend` hver for seg ved hver p
 - JUnit 5, AssertJ, Mockito, Testcontainers, WireMock
 - TypeScript, React, Vite
 - Redux Toolkit med RTK Query, React Router
-- Vitest, React Testing Library, MSW, ESLint, Prettier
+- Vitest, React Testing Library, MSW, Playwright, ESLint, Prettier
 
 ## Repostruktur
 
