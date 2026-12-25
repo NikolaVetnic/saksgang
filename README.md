@@ -24,7 +24,7 @@ RECEIVED → IN_REVIEW → APPROVED
 | Fase | Innhold | Status |
 |---|---|---|
 | 1 | `case-api`: REST-API i Java og Spring Boot med PostgreSQL, integrasjon mot Enhetsregisteret og tester | Ferdig |
-| 2 | `frontend`: React, TypeScript og Redux Toolkit | Pågår |
+| 2 | `frontend`: søknadsskjema, saksliste og saksdetalj i React, TypeScript og Redux Toolkit, med ende-til-ende-tester | Ferdig |
 | 3 | Kafka og `notification` (Kotlin), med outbox-mønster | Planlagt |
 | 4 | Jenkins, Nexus og OpenShift | Planlagt |
 | 5 | Observerbarhet med Prometheus, Grafana og Splunk | Planlagt |
@@ -33,7 +33,13 @@ RECEIVED → IN_REVIEW → APPROVED
 
 ```mermaid
 flowchart LR
-    client["Klient<br/>(frontend i fase 2)"]
+    user["Søker og saksbehandler<br/>i nettleseren"]
+    subgraph frontend["frontend (React)"]
+        direction TB
+        views["Visninger<br/>søknadsskjema, saksliste, saksdetalj"]
+        rtk["RTK Query<br/>API-kall, cache, feiltolkning"]
+        views --> rtk
+    end
     subgraph caseapi["case-api (Spring Boot)"]
         direction TB
         web["Controllere<br/>validering, Problem Details, ETag"]
@@ -52,14 +58,19 @@ flowchart LR
     kafka[["Kafka (fase 3)"]]
     notification["notification (fase 3)"]
 
-    client -->|REST/JSON| web
+    user --> views
+    rtk -->|"REST/JSON<br/>/api gjennom Vite-proxyen"| web
     jpa --> db
     jdbc --> db
     registry -->|REST/JSON| brreg
     caseapi -.-> kafka -.-> notification
 ```
 
-Koden er delt inn etter feature (`grantapplication`, `organization`, `statistics`), med controller, service og repository inne i hver feature. Domenet vet ingenting om HTTP. Feil blir til statuskoder ett sted, i `ApiExceptionHandler`.
+**`case-api`** er delt inn etter feature (`grantapplication`, `organization`, `statistics`), med controller, service og repository inne i hver feature. Domenet vet ingenting om HTTP. Feil blir til statuskoder ett sted, i `ApiExceptionHandler`.
+
+**`frontend`** er også delt inn etter feature. Det som er felles, som ruting, layout og API-klient, ligger i `src/app`. Data fra API-et ligger i RTK Query, og tilstanden i skjemaene ligger i komponentene. Hvilke statuser en sak kan få, kommer fra API-et, så saksgangen er definert bare ett sted. Statistikken har foreløpig ingen egen visning.
+
+Fase 2 er bevisst uten innlogging, og alle kan derfor bruke alle visningene. [ADR 0007](docs/adr/0007-ingen-autentisering-i-fase-2.md) forklarer valget og hvordan innlogging kan legges til.
 
 Viktige valg er dokumentert som ADR-er i [`docs/adr`](docs/adr):
 
@@ -99,21 +110,7 @@ Feil returneres som [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rf
 | 428 | `If-Match` mangler ved statusendring |
 | 503 | Enhetsregisteret svarer ikke |
 
-Når appen kjører, finnes OpenAPI-dokumentasjonen på <http://localhost:8080/swagger-ui.html>.
-
-## Kjøre lokalt
-
-Du trenger JDK 25 og Docker. Maven trenger du ikke, fordi Maven Wrapper (`./mvnw`) følger med.
-
-```bash
-docker compose -f infra/docker-compose.yml up -d --wait
-cd case-api
-./mvnw spring-boot:run
-```
-
-`case-api` starter på <http://localhost:8080>, kobler seg til den lokale PostgreSQL-databasen og slår opp organisasjoner i det ekte Enhetsregisteret.
-
-Et eksempel på en hel saksgang:
+Et eksempel, fra innsending til behandling:
 
 ```bash
 # Send inn en søknad
@@ -131,18 +128,37 @@ curl -i -X POST localhost:8080/api/grant-applications/<id>/status \
 # → 200 OK, ETag: "1"
 ```
 
-### Frontend
+Når appen kjører, finnes OpenAPI-dokumentasjonen på <http://localhost:8080/swagger-ui.html>.
 
-Du trenger Node 24. Versjonen står i `frontend/.nvmrc`, så med nvm holder det med `nvm use`.
+## Kjøre lokalt
+
+Du trenger JDK 25, Node 24 og Docker. Maven trenger du ikke, fordi Maven Wrapper (`./mvnw`) følger med. Node-versjonen står i `frontend/.nvmrc`, så med nvm holder det med `nvm use` i den mappen.
+
+Start databasen og `case-api`:
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --wait
+cd case-api
+./mvnw spring-boot:run
+```
+
+Start `frontend` i en ny terminal:
 
 ```bash
 cd frontend
-nvm use
 npm ci
 npm run dev
 ```
 
-Frontend starter på <http://localhost:5173>, med søknadsskjemaet på <http://localhost:5173/soknad> og sakslisten på <http://localhost:5173/saker>. Fra sakslisten åpnes hver sak, der status kan endres og notater legges til. Kall til `/api` sendes videre til `case-api` på port 8080 gjennom Vite-proxyen, så backend må kjøre samtidig.
+Åpne <http://localhost:5173>. Der kan du sende inn en søknad, for eksempel med organisasjonsnummer `974760673`, og behandle den fra sakslisten.
+
+| Del | Adresse |
+|---|---|
+| `frontend` | <http://localhost:5173> |
+| `case-api` | <http://localhost:8080> |
+| PostgreSQL | `localhost:5432` |
+
+`case-api` slår opp organisasjoner i det ekte Enhetsregisteret. Vite sender kall til `/api` videre fra `frontend` til `case-api`.
 
 ## Tester
 
@@ -161,7 +177,7 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 
 | Nivå | Eksempler | Verktøy |
 |---|---|---|
-| Enhet | Tilstandsmaskinen, mod11-validering, tjenester med mocks | JUnit 5, AssertJ, Mockito |
+| Enhet | Tilstandsmaskinen, mod11-validering, tjenester med mocks, formatering i frontend | JUnit 5, AssertJ, Mockito, Vitest |
 | Web | HTTP-kontrakt, validering, feilkoder | `@WebMvcTest`, `MockMvcTester` |
 | Database | Repositories, SQL-spørringer, samtidige endringer | `@DataJpaTest`, `@SpringBootTest`, Testcontainers |
 | Kontrakt | Klienten mot Enhetsregisteret | WireMock |
@@ -169,6 +185,10 @@ Testene i `case-api` trenger Docker, fordi PostgreSQL startes i Testcontainers. 
 | Komponent | Ruting, søknadsskjema, saksliste, saksdetalj og tastaturbruk i frontend | Vitest, React Testing Library, MSW |
 | API-klient | Feiltolkning, `ETag` og cache i frontend | Vitest, MSW |
 | Ende til ende | Innsending, saksbehandling og konflikt mellom to faner i en ekte nettleser | Playwright, WireMock |
+
+Tilgjengeligheten i frontend kontrolleres manuelt etter [en sjekkliste](docs/tilgjengelighet.md).
+
+GitHub Actions bygger og tester `case-api` og `frontend` hver for seg når de endres. Ende-til-ende-testene kjøres når en av dem eller `infra` endres. Jenkins tar over i fase 4.
 
 ### Ende-til-ende-tester
 
@@ -189,10 +209,6 @@ docker compose -f infra/docker-compose.yml rm -sf postgres-e2e wiremock-e2e
 ```
 
 Hvis en test feiler, ligger et spor av kjøringen i `frontend/test-results`. Det åpnes med `npx playwright show-trace <fil>`.
-
-Tilgjengeligheten i frontend kontrolleres manuelt etter [en sjekkliste](docs/tilgjengelighet.md).
-
-GitHub Actions bygger og tester `case-api` og `frontend` hver for seg når de endres. Ende-til-ende-testene kjøres når en av dem eller `infra` endres. Jenkins tar over i fase 4.
 
 ## Teknologi
 
