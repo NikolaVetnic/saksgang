@@ -8,10 +8,12 @@ export default defineConfig({
   server: {
     // Same origin for the browser, so case-api needs no CORS setup
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': process.env.CASE_API_URL ?? 'http://localhost:8080',
     },
   },
   test: {
+    // The tests in e2e/ belong to Playwright
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },

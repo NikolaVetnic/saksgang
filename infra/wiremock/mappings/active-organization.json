@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/enhetsregisteret/api/enheter/974760673"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/vnd.brreg.enhetsregisteret.enhet.v2+json"
+    },
+    "jsonBody": {
+      "respons_klasse": "Enhet",
+      "organisasjonsnummer": "974760673",
+      "navn": "TESTORGANISASJON FRA WIREMOCK",
+      "organisasjonsform": { "kode": "ORGL", "beskrivelse": "Organisasjonsledd" }
+    }
+  }
+}
