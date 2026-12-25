@@ -17,5 +17,37 @@ services:
       timeout: 3s
       retries: 10
 
+  # Only for the end-to-end tests, which must not touch the development data
+  postgres-e2e:
+    image: postgres:18-alpine
+    profiles: [e2e]
+    environment:
+      POSTGRES_DB: saksgang
+      POSTGRES_USER: saksgang
+      POSTGRES_PASSWORD: saksgang
+    ports:
+      - "15432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saksgang -d saksgang"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # Stands in for the Brønnøysund Register Centre in the end-to-end tests
+  wiremock-e2e:
+    image: wiremock/wiremock:3.13.3
+    profiles: [e2e]
+    ports:
+      - "18089:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/__admin/health"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
 volumes:
   postgres-data:
